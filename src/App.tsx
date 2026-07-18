@@ -120,10 +120,16 @@ export default function App() {
   };
 
   return (
-    <div className="bg-clouds texture-paper min-h-screen flex flex-col font-sans text-slate-800 relative overflow-hidden">
+    <div className="bg-clouds texture-paper min-h-dvh h-dvh max-h-dvh flex flex-col font-sans text-slate-800 relative overflow-hidden safe-t">
       <div className="absolute inset-0 cloud-pattern opacity-45 pointer-events-none z-0" />
 
-      <div className="flex-1 flex flex-col relative z-10 py-6 md:py-8">
+      <div
+        className={`flex-1 flex flex-col relative z-10 min-h-0 ${
+          currentScreen === 'home'
+            ? 'overflow-y-auto overflow-x-hidden no-scrollbar py-3 sm:py-6 md:py-8'
+            : 'overflow-hidden py-1 sm:py-3'
+        }`}
+      >
         {currentScreen === 'home' ? (
           <MainMenu
             puzzles={puzzlesData}
@@ -173,8 +179,10 @@ export default function App() {
         />
       )}
 
-      <footer className="absolute bottom-2 left-2 text-[10px] text-slate-500/40 hover:text-slate-500 z-50">
+      <footer className="absolute bottom-2 left-2 text-[10px] text-slate-500/40 hover:text-slate-500 z-50 safe-b">
         <button
+          type="button"
+          className="min-h-[44px] min-w-[44px] px-1"
           onClick={() => {
             localStorage.clear();
             window.location.reload();
@@ -186,3 +194,4 @@ export default function App() {
     </div>
   );
 }
+

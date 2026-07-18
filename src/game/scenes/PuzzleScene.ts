@@ -191,15 +191,16 @@ export class PuzzleScene extends Phaser.Scene {
   }
 
   private createHud() {
-    const pad = 12;
+    const pad = this.scale.width < 400 ? 8 : 12;
+    const fontSize = this.scale.width < 400 ? '16px' : '20px';
     this.scoreText = this.add
       .text(pad, pad, '⭐ 0', {
         fontFamily: 'Quicksand, Arial',
-        fontSize: '22px',
+        fontSize,
         fontStyle: 'bold',
         color: '#b45309',
         backgroundColor: '#fef3c7',
-        padding: { x: 12, y: 6 },
+        padding: { x: 10, y: 5 },
       })
       .setDepth(500)
       .setScrollFactor(0);
@@ -207,27 +208,39 @@ export class PuzzleScene extends Phaser.Scene {
     this.timerText = this.add
       .text(this.scale.width - pad, pad, `⏱ ${formatTime(this.difficulty.timerSeconds)}`, {
         fontFamily: 'Quicksand, Arial',
-        fontSize: '22px',
+        fontSize,
         fontStyle: 'bold',
         color: '#0c4a6e',
         backgroundColor: '#e0f2fe',
-        padding: { x: 12, y: 6 },
+        padding: { x: 10, y: 5 },
       })
       .setOrigin(1, 0)
       .setDepth(500)
       .setScrollFactor(0);
   }
 
+
   private layoutBoard() {
     const w = this.scale.width;
     const h = this.scale.height;
-    const hudH = 48;
-    const trayH = Math.min(130, h * 0.22);
-    const margin = 16;
+    const isNarrow = w < 480;
+    const isShort = h < 640;
+    const hudH = isShort ? 40 : 48;
+    // Tray taller on phones so multi-row pieces fit
+    const pieces = this.difficulty.totalPieces;
+    const estimatedCols = Math.max(2, Math.min(pieces, Math.floor(w / (isNarrow ? 56 : 72))));
+    const estimatedRows = Math.max(1, Math.ceil(pieces / estimatedCols));
+    const trayH = Math.min(
+      isNarrow ? 170 : 150,
+      Math.max(isShort ? 100 : 120, h * (isNarrow ? 0.28 : 0.22) + (estimatedRows - 1) * 18)
+    );
+    const margin = isNarrow ? 10 : 16;
 
     const availableH = h - hudH - trayH - margin * 3;
     const availableW = w - margin * 2;
     this.boardSize = Math.floor(Math.min(availableW, availableH));
+    // Keep board usable on very short screens
+    this.boardSize = Math.max(160, this.boardSize);
     this.boardX = Math.floor((w - this.boardSize) / 2);
     this.boardY = hudH + margin;
     this.cellSize = this.boardSize / this.difficulty.gridSize;
@@ -237,20 +250,21 @@ export class PuzzleScene extends Phaser.Scene {
     if (this.boardBg) this.boardBg.destroy();
     this.boardBg = this.add.graphics().setDepth(0);
     this.boardBg.fillStyle(0xf1f5f9, 1);
-    this.boardBg.fillRoundedRect(this.boardX - 8, this.boardY - 8, this.boardSize + 16, this.boardSize + 16, 20);
-    this.boardBg.lineStyle(4, 0xcbd5e1, 1);
-    this.boardBg.strokeRoundedRect(this.boardX - 8, this.boardY - 8, this.boardSize + 16, this.boardSize + 16, 20);
+    this.boardBg.fillRoundedRect(this.boardX - 6, this.boardY - 6, this.boardSize + 12, this.boardSize + 12, isNarrow ? 14 : 20);
+    this.boardBg.lineStyle(isNarrow ? 3 : 4, 0xcbd5e1, 1);
+    this.boardBg.strokeRoundedRect(this.boardX - 6, this.boardY - 6, this.boardSize + 12, this.boardSize + 12, isNarrow ? 14 : 20);
 
     // Tray background
     if (this.trayBg) this.trayBg.destroy();
     this.trayBg = this.add.graphics().setDepth(0);
     const trayTop = this.trayY;
-    const trayHeight = h - trayTop - 8;
+    const trayHeight = Math.max(72, h - trayTop - 6);
     this.trayBg.fillStyle(0x86efac, 0.85);
-    this.trayBg.fillRoundedRect(margin, trayTop, w - margin * 2, trayHeight, 24);
+    this.trayBg.fillRoundedRect(margin, trayTop, w - margin * 2, trayHeight, isNarrow ? 16 : 24);
     this.trayBg.lineStyle(3, 0x4ade80, 1);
-    this.trayBg.strokeRoundedRect(margin, trayTop, w - margin * 2, trayHeight, 24);
+    this.trayBg.strokeRoundedRect(margin, trayTop, w - margin * 2, trayHeight, isNarrow ? 16 : 24);
   }
+
 
   private createGuide() {
     const key = this.textureKey();
@@ -349,21 +363,40 @@ export class PuzzleScene extends Phaser.Scene {
       [order[i], order[j]] = [order[j], order[i]];
     }
 
-    const trayMargin = 20;
-    const trayTop = this.trayY + 16;
-    const trayHeight = this.scale.height - trayTop - 16;
-    const displaySize = Math.min(this.cellSize * 0.85, trayHeight * 0.85, 90);
-    const gap = 10;
-    const totalRowWidth = order.length * (displaySize + gap) - gap;
-    const startX = Math.max(trayMargin + displaySize / 2, (this.scale.width - totalRowWidth) / 2 + displaySize / 2);
+    // Multi-row tray so many pieces fit on narrow mobile screens
+    const trayMargin = this.scale.width < 400 ? 12 : 18;
+    const trayTop = this.trayY + 10;
+    const trayHeight = Math.max(64, this.scale.height - trayTop - 8);
+    const gap = this.scale.width < 400 ? 6 : 10;
+    const maxPiece = this.scale.width < 400 ? 64 : 90;
+    // Fit as many columns as possible while keeping pieces tappable (~44px+)
+    const maxCols = Math.max(
+      2,
+      Math.min(order.length, Math.floor((this.scale.width - trayMargin * 2 + gap) / (44 + gap)))
+    );
+    const cols = Math.min(order.length, maxCols);
+    const rows = Math.ceil(order.length / cols);
+    const cellBudgetW = (this.scale.width - trayMargin * 2 - gap * (cols - 1)) / cols;
+    const cellBudgetH = (trayHeight - gap * (rows - 1) - 8) / rows;
+    const displaySize = Math.max(
+      36,
+      Math.min(this.cellSize * 0.85, cellBudgetW, cellBudgetH, maxPiece)
+    );
+    const gridW = cols * displaySize + (cols - 1) * gap;
+    const gridH = rows * displaySize + (rows - 1) * gap;
+    const startX = (this.scale.width - gridW) / 2 + displaySize / 2;
+    const startY = trayTop + Math.max(4, (trayHeight - gridH) / 2) + displaySize / 2;
 
     order.forEach((targetSlot, trayIndex) => {
       const r = Math.floor(targetSlot / g);
       const c = targetSlot % g;
       const frameKey = `p_${targetSlot}`;
-      const homeX = startX + trayIndex * (displaySize + gap);
-      const homeY = trayTop + trayHeight / 2;
+      const col = trayIndex % cols;
+      const row = Math.floor(trayIndex / cols);
+      const homeX = startX + col * (displaySize + gap);
+      const homeY = startY + row * (displaySize + gap);
       const rotation = rotations[targetSlot % rotations.length];
+
 
       const sprite = this.add
         .image(homeX, homeY, key, frameKey)
@@ -375,16 +408,21 @@ export class PuzzleScene extends Phaser.Scene {
         .setData('targetSlot', targetSlot);
 
 
-      // Rounded look via mask is heavy; slight scale bounce on create
-      sprite.setScale(sprite.scaleX * 0.01, sprite.scaleY * 0.01);
+      // Store tray scale for return animation; bounce-in on create
+      const trayScaleX = displaySize / sprite.width;
+      const trayScaleY = displaySize / sprite.height;
+      sprite.setData('trayScaleX', trayScaleX);
+      sprite.setData('trayScaleY', trayScaleY);
+      sprite.setScale(trayScaleX * 0.01, trayScaleY * 0.01);
       this.tweens.add({
         targets: sprite,
-        scaleX: displaySize / sprite.width,
-        scaleY: displaySize / sprite.height,
+        scaleX: trayScaleX,
+        scaleY: trayScaleY,
         duration: 280,
-        delay: trayIndex * 40,
+        delay: trayIndex * 30,
         ease: 'Back.easeOut',
       });
+
 
       this.pieces.push({
         id: `${this.initData.puzzleId}-${targetSlot}`,
@@ -547,19 +585,25 @@ export class PuzzleScene extends Phaser.Scene {
   }
 
   private returnToTray(piece: PieceData) {
-    const displaySize = Math.min(this.cellSize * 0.85, 90);
+    // Restore the scale the piece had in the tray (stored via display size at create)
+    const targetScaleX = piece.sprite.getData('trayScaleX') as number | undefined;
+    const targetScaleY = piece.sprite.getData('trayScaleY') as number | undefined;
+    const displaySize = Math.min(this.cellSize * 0.85, this.scale.width < 400 ? 64 : 90);
+    const scaleX = targetScaleX ?? displaySize / piece.sprite.width;
+    const scaleY = targetScaleY ?? displaySize / piece.sprite.height;
     this.tweens.add({
       targets: piece.sprite,
       x: piece.homeX,
       y: piece.homeY,
       angle: piece.rotation,
-      scaleX: displaySize / piece.sprite.width,
-      scaleY: displaySize / piece.sprite.height,
+      scaleX,
+      scaleY,
       duration: 220,
       ease: 'Cubic.easeOut',
     });
     piece.sprite.setDepth(50);
   }
+
 
   private findNearestSlot(x: number, y: number): SlotData | null {
     let best: SlotData | null = null;
@@ -652,10 +696,80 @@ export class PuzzleScene extends Phaser.Scene {
 
   private handleResize(gameSize: Phaser.Structs.Size) {
     if (!this.layoutReady || this.completed) return;
-    // Simple approach: keep layout; RESIZE mode already changes canvas.
-    // Reposition HUD only for reliability without full rebuild mid-drag.
+    // Avoid full rebuild mid-drag; reposition HUD for orientation / soft keyboard
+    if (this.draggingPiece) {
+      if (this.timerText) {
+        this.timerText.setPosition(gameSize.width - 10, 10);
+      }
+      return;
+    }
+
+    // Soft re-layout for orientation change (portrait ↔ landscape)
+    const prevW = this.boardSize;
+    this.layoutBoard();
+    // If board size changed significantly, rebuild slots/pieces positions
+    if (Math.abs(prevW - this.boardSize) > 8) {
+      // Reposition unplaced pieces proportionally within new tray
+      this.createSlots();
+      this.createGuide();
+      // Keep placed pieces snapped; only reflow tray homes for unplaced
+      const unplaced = this.pieces.filter((p) => !p.placed);
+      if (unplaced.length > 0) {
+        const trayMargin = gameSize.width < 400 ? 12 : 18;
+        const trayTop = this.trayY + 10;
+        const trayHeight = Math.max(64, gameSize.height - trayTop - 8);
+        const gap = gameSize.width < 400 ? 6 : 10;
+        const maxPiece = gameSize.width < 400 ? 64 : 90;
+        const maxCols = Math.max(
+          2,
+          Math.min(unplaced.length, Math.floor((gameSize.width - trayMargin * 2 + gap) / (44 + gap)))
+        );
+        const cols = Math.min(unplaced.length, maxCols);
+        const rows = Math.ceil(unplaced.length / cols);
+        const cellBudgetW = (gameSize.width - trayMargin * 2 - gap * (cols - 1)) / cols;
+        const cellBudgetH = (trayHeight - gap * (rows - 1) - 8) / rows;
+        const displaySize = Math.max(
+          36,
+          Math.min(this.cellSize * 0.85, cellBudgetW, cellBudgetH, maxPiece)
+        );
+        const gridW = cols * displaySize + (cols - 1) * gap;
+        const gridH = rows * displaySize + (rows - 1) * gap;
+        const startX = (gameSize.width - gridW) / 2 + displaySize / 2;
+        const startY = trayTop + Math.max(4, (trayHeight - gridH) / 2) + displaySize / 2;
+
+        unplaced.forEach((piece, i) => {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          piece.homeX = startX + col * (displaySize + gap);
+          piece.homeY = startY + row * (displaySize + gap);
+          const sx = displaySize / piece.sprite.width;
+          const sy = displaySize / piece.sprite.height;
+          piece.sprite.setData('trayScaleX', sx);
+          piece.sprite.setData('trayScaleY', sy);
+          piece.sprite.setPosition(piece.homeX, piece.homeY);
+          piece.sprite.setScale(sx, sy);
+        });
+      }
+      // Re-snap placed pieces to new slot coords
+      this.pieces
+        .filter((p) => p.placed)
+        .forEach((p) => {
+          const slot = this.slots.find((s) => s.index === p.targetSlot);
+          if (!slot) return;
+          p.sprite.setPosition(slot.x, slot.y);
+          p.sprite.setScale(this.cellSize / p.sprite.width, this.cellSize / p.sprite.height);
+          slot.occupied = true;
+          slot.graphics.setAlpha(0);
+        });
+    }
+
     if (this.timerText) {
-      this.timerText.setPosition(gameSize.width - 12, 12);
+      this.timerText.setPosition(gameSize.width - 10, 10);
+    }
+    if (this.scoreText) {
+      this.scoreText.setPosition(10, 10);
     }
   }
 }
+
+

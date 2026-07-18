@@ -48,20 +48,21 @@ export default function MainMenu({
   };
 
   return (
-    <div className="flex-grow w-full max-w-6xl mx-auto space-y-8 pb-32 md:pb-8 relative z-10 px-4 md:px-6">
+    <div className="flex-grow w-full max-w-6xl mx-auto space-y-4 sm:space-y-6 md:space-y-8 pb-28 md:pb-8 relative z-10 safe-x">
       
       {/* Immersive Top Bar Dashboard Header */}
-      <header className="flex justify-between items-center w-full py-4 bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border-2 border-slate-100 px-6 texture-paper">
-        <div className="font-headline text-3xl font-extrabold text-sky-600 italic tracking-tight flex items-center gap-1">
+      <header className="flex justify-between items-center w-full py-2.5 sm:py-4 bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border-2 border-slate-100 px-3 sm:px-6 texture-paper gap-2">
+        <div className="font-headline text-xl sm:text-3xl font-extrabold text-sky-600 italic tracking-tight flex items-center gap-1 min-w-0 truncate">
           🎈 PuzzlePals
         </div>
         
         {/* Navigation & Mute Sound toggles */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <button 
             id="sound-toggle-btn"
+            type="button"
             aria-label={soundMuted ? "Aktifkan Suara" : "Matikan Suara"}
-            className="w-12 h-12 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full shadow-sm border-2 border-slate-300 bouncy-btn"
+            className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full shadow-sm border-2 border-slate-300 bouncy-btn touch-manipulation"
             onClick={() => {
               onToggleSound();
               // Play micro sound immediately to test context
@@ -71,35 +72,37 @@ export default function MainMenu({
             <span className="text-xl">{soundMuted ? '🔇' : '🔊'}</span>
           </button>
 
-          <div className="flex items-center gap-2 bg-amber-100 border border-amber-300 px-4 py-2 rounded-full shadow-inner">
-            <span className="text-lg">⭐</span>
-            <span className="font-headline font-extrabold text-amber-800 text-sm">
-              Level {userLevel}
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-amber-100 border border-amber-300 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-inner">
+            <span className="text-base sm:text-lg">⭐</span>
+            <span className="font-headline font-extrabold text-amber-800 text-xs sm:text-sm whitespace-nowrap">
+              Lv {userLevel}
             </span>
           </div>
 
           {/* Profile Circle */}
-          <div className="w-12 h-12 flex items-center justify-center bg-sky-400 rounded-full text-white shadow-thick-blue cursor-pointer font-bold border-2 border-white">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center bg-sky-400 rounded-full text-white shadow-thick-blue cursor-pointer font-bold border-2 border-white">
             👶
           </div>
         </div>
       </header>
 
+
       {/* Hero Section Banner */}
-      <section className="flex flex-col md:flex-row items-center justify-between gap-8 bg-white rounded-3xl p-6 md:p-8 shadow-thick-blue texture-paper border-2 border-sky-200 relative overflow-hidden">
+      <section className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-8 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-thick-blue texture-paper border-2 border-sky-200 relative overflow-hidden">
         <div className="absolute -top-10 -right-10 w-32 h-32 bg-amber-200 rounded-full opacity-50 blur-xl"></div>
         
         {/* Content text side */}
-        <div className="flex-1 text-center md:text-left space-y-4">
-          <h1 className="font-headline text-4xl md:text-5xl font-extrabold text-sky-800 leading-tight">
-            Mari Bermain &amp; Belajar!
+        <div className="flex-1 text-center md:text-left space-y-3 sm:space-y-4 w-full">
+          <h1 className="font-headline text-2xl sm:text-4xl md:text-5xl font-extrabold text-sky-800 leading-tight">
+            Mari Bermain & Belajar!
           </h1>
-          <p className="font-headline text-slate-600 text-base md:text-lg font-medium max-w-md mx-auto md:mx-0 leading-relaxed">
+          <p className="font-headline text-slate-600 text-sm sm:text-base md:text-lg font-medium max-w-md mx-auto md:mx-0 leading-relaxed">
             Bergabunglah dengan Leo si Singa dalam petualangan menyusun puzzle. Cocokkan kepingan gambar, kumpulkan bintang, dan buka dunia baru!
           </p>
           <button 
             id="hero-play-btn"
-            className="bouncy-btn bg-amber-400 hover:bg-amber-300 text-amber-900 font-headline font-extrabold text-xl px-10 py-4 rounded-2xl shadow-thick-yellow border-2 border-amber-500 flex items-center justify-center gap-3 mx-auto md:mx-0 mt-6"
+            type="button"
+            className="bouncy-btn bg-amber-400 hover:bg-amber-300 text-amber-900 font-headline font-extrabold text-base sm:text-xl px-6 sm:px-10 py-3.5 sm:py-4 rounded-2xl shadow-thick-yellow border-2 border-amber-500 flex items-center justify-center gap-2 sm:gap-3 mx-auto md:mx-0 mt-2 sm:mt-6 w-full sm:w-auto min-h-[48px] touch-manipulation"
             onClick={() => {
               playSound.click(soundMuted);
               if (sunRainbowPuzzle) {
@@ -112,7 +115,8 @@ export default function MainMenu({
         </div>
 
         {/* Character illustration side */}
-        <div className="flex-1 flex justify-center relative w-full h-56 md:h-72">
+        <div className="flex-1 flex justify-center relative w-full h-40 sm:h-56 md:h-72">
+
           <img 
             className="object-contain w-full h-full drop-shadow-xl z-10 float-anim referrer-policy-no-referrer"
             referrerPolicy="no-referrer"
@@ -415,31 +419,32 @@ export default function MainMenu({
       </section>
 
       {/* Bottom Mobile Floating Navigation Console */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full z-40 flex justify-around items-center px-6 pb-6 pt-2 bg-emerald-100 border-t-4 border-emerald-300 shadow-thick-green rounded-t-3xl texture-paper">
-        <a className="flex flex-col items-center justify-center bg-amber-300 text-amber-900 rounded-2xl p-2 px-4 shadow-thick-yellow border-2 border-amber-400 bouncy-btn" href="#">
-          <span className="text-2xl">🏠</span>
-          <span className="font-headline font-extrabold text-[10px] mt-1">Home</span>
-        </a>
-        <a 
-          className="flex flex-col items-center justify-center text-emerald-800 p-2 hover:scale-110 transition-transform font-headline" 
-          href="#"
+      <nav className="md:hidden fixed bottom-0 left-0 w-full z-40 flex justify-around items-center px-3 sm:px-6 pt-2 bg-emerald-100 border-t-4 border-emerald-300 shadow-thick-green rounded-t-3xl texture-paper safe-b pb-3">
+        <button type="button" className="flex flex-col items-center justify-center bg-amber-300 text-amber-900 rounded-2xl p-2 px-3 min-w-[56px] min-h-[48px] shadow-thick-yellow border-2 border-amber-400 bouncy-btn touch-manipulation">
+          <span className="text-xl sm:text-2xl">🏠</span>
+          <span className="font-headline font-extrabold text-[10px] mt-0.5">Home</span>
+        </button>
+        <button
+          type="button"
+          className="flex flex-col items-center justify-center text-emerald-800 p-2 min-w-[56px] min-h-[48px] touch-manipulation font-headline"
           onClick={() => {
             playSound.click(soundMuted);
             if (sunRainbowPuzzle) onPlayPuzzle(sunRainbowPuzzle.id);
           }}
         >
-          <span className="text-2xl">🧩</span>
-          <span className="font-headline font-bold text-[10px] mt-1">Puzzles</span>
-        </a>
-        <a className="flex flex-col items-center justify-center text-emerald-800 p-2 hover:scale-110 transition-transform font-headline" href="#" onClick={() => { playSound.click(soundMuted); alert("Fitur Musik sedang disiapkan! 🎵"); }}>
-          <span className="text-2xl">🎵</span>
-          <span className="font-headline font-bold text-[10px] mt-1">Music</span>
-        </a>
-        <a className="flex flex-col items-center justify-center text-emerald-800 p-2 hover:scale-110 transition-transform font-headline" href="#" onClick={() => { playSound.click(soundMuted); alert("Suara diatur melalui tombol di bagian atas! 🔊"); }}>
-          <span className="text-2xl">🔊</span>
-          <span className="font-headline font-bold text-[10px] mt-1">Sound</span>
-        </a>
+          <span className="text-xl sm:text-2xl">🧩</span>
+          <span className="font-headline font-bold text-[10px] mt-0.5">Puzzles</span>
+        </button>
+        <button type="button" className="flex flex-col items-center justify-center text-emerald-800 p-2 min-w-[56px] min-h-[48px] touch-manipulation font-headline" onClick={() => { playSound.click(soundMuted); alert("Fitur Musik sedang disiapkan! 🎵"); }}>
+          <span className="text-xl sm:text-2xl">🎵</span>
+          <span className="font-headline font-bold text-[10px] mt-0.5">Music</span>
+        </button>
+        <button type="button" className="flex flex-col items-center justify-center text-emerald-800 p-2 min-w-[56px] min-h-[48px] touch-manipulation font-headline" onClick={() => { playSound.click(soundMuted); onToggleSound(); }}>
+          <span className="text-xl sm:text-2xl">{soundMuted ? '🔇' : '🔊'}</span>
+          <span className="font-headline font-bold text-[10px] mt-0.5">Sound</span>
+        </button>
       </nav>
+
     </div>
   );
 }

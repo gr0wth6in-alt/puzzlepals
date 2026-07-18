@@ -24,7 +24,7 @@ export default function LevelUpPopup({ soundMuted, onContinue, onViewProgress }:
       {/* Main Content Card (Popup Area) */}
       <main 
         id="level-up-card"
-        className="relative z-20 bg-white rounded-[2.5rem] shadow-thick-yellow border-4 border-amber-400 p-8 md:p-10 max-w-lg w-full flex flex-col items-center bouncy-enter paper-texture texture-paper overflow-hidden"
+        className="relative z-20 bg-white rounded-[1.75rem] sm:rounded-[2.5rem] shadow-thick-yellow border-4 border-amber-400 p-5 sm:p-8 md:p-10 max-w-lg w-full max-h-[min(92dvh,900px)] overflow-y-auto no-scrollbar flex flex-col items-center bouncy-enter paper-texture texture-paper"
       >
         {/* Sparkles */}
         <span className="text-amber-400 text-4xl absolute top-8 left-8 sparkle-anim">★</span>

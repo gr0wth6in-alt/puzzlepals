@@ -108,8 +108,9 @@ export default function SuccessPopup({
 
       <main
         id="success-card"
-        className="relative z-20 bg-white rounded-[2.5rem] shadow-thick-blue border-4 border-slate-200 p-8 md:p-10 w-full max-w-[480px] flex flex-col items-center gap-5 text-center stamp-animation texture-paper"
+        className="relative z-20 bg-white rounded-[1.75rem] sm:rounded-[2.5rem] shadow-thick-blue border-4 border-slate-200 p-5 sm:p-8 md:p-10 w-full max-w-[480px] max-h-[min(92dvh,900px)] overflow-y-auto no-scrollbar flex flex-col items-center gap-3 sm:gap-5 text-center stamp-animation texture-paper"
       >
+
         <div className="relative w-full flex justify-center">
           <span className="text-amber-400 absolute -top-8 -left-2 text-6xl star-spin">★</span>
           <span

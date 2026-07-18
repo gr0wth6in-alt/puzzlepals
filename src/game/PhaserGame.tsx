@@ -161,8 +161,10 @@ export default function PhaserGame({
   return (
     <div
       ref={containerRef}
-      className="w-full h-full min-h-[420px] rounded-3xl overflow-hidden border-4 border-slate-300 shadow-thick-gray bg-sky-50"
-      style={{ touchAction: 'none' }}
+      className="phaser-host w-full h-full min-h-[240px] sm:min-h-[360px] rounded-2xl sm:rounded-3xl overflow-hidden border-2 sm:border-4 border-slate-300 shadow-thick-gray bg-sky-50"
+      style={{ touchAction: 'none', WebkitUserSelect: 'none', userSelect: 'none' }}
     />
   );
 }
+
+
